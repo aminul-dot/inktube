@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>InkTube — Handwritten Study Notebook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Indie+Flower&family=Kalam:wght@300;400;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #1e2230; font-family: -apple-system, sans-serif; }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: #141824;
+      color: #eef1f7;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .toolbar select {
+      background: #1f2538;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .toolbar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .print-btn {
+      margin-left: auto;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sheet-wrap {
+      max-width: 860px;
+      margin: 24px auto 48px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    @media print {
+      body { background: transparent; }
+      .toolbar { display: none !important; }
+      .sheet-wrap { max-width: none; margin: 0; box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>✍️ InkTube Notebook</strong>
+    <select id="fontSel">
+      <option value="Caveat">Caveat (Natural Pen)</option>
+      <option value="Kalam">Kalam (Neat Notebook)</option>
+      <option value="Patrick Hand">Patrick Hand (Clean Print)</option>
+      <option value="Indie Flower">Indie Flower (Casual)</option>
+    </select>
+    <select id="paperSel">
+      <option value="ruled">Ruled Notebook</option>
+      <option value="dot-grid">Dot Grid</option>
+      <option value="graph">Graph Paper</option>
+      <option value="cream">Warm Cream</option>
+    </select>
+    <select id="inkSel">
+      <option value="blue">Fountain Blue</option>
+      <option value="black">Charcoal Black</option>
+      <option value="indigo">Deep Indigo</option>
+    </select>
+    <select id="imgSel">
+      <option value="sketch">Ink Sketch Slides</option>
+      <option value="polaroid">Polaroid Slides</option>
+      <option value="original">Original Slides</option>
+    </select>
+    <label><input type="checkbox" id="chkToc" checked /> TOC</label>
+    <label><input type="checkbox" id="chkTr" checked /> Full Transcript</label>
+    <button id="printBtn" class="print-btn">⬇️ Save as Handwritten PDF</button>
+  </div>
+
+  <div class="sheet-wrap">
+    <div id="notebookRoot"></div>
+  </div>
+
+  <script src="chapterizer.js"></script>
+  <script src="notebook.js"></script>
+</body>
+</html>

@@ -26,14 +26,26 @@
 
 ---
 
-## 📦 Download & Install (macOS & Windows)
+## 📦 Download & Install (macOS, Windows & Chrome Extension)
 
 Download the prebuilt binaries from the [**GitHub Releases**](https://github.com/aminul-dot/inktube/releases/latest) page:
 
 | Platform | File | Notes |
 | :--- | :--- | :--- |
+| **Chrome / Brave / Edge Extension** | `InkTube-Chrome-Extension-v1.0.0.zip` | **Zero dependencies** — auto-detects your open YouTube tab, captures live `<video>` slides, and exports handwritten PDFs right inside the browser! |
 | **macOS (Apple Silicon M1–M4)** | `InkTube-1.0.0-mac-arm64.dmg` | Standalone `.dmg` installer (includes bundled `yt-dlp`) |
 | **Windows (64-bit)** | `InkTube-1.0.0-win-x64.exe` | Portable `.exe` — just double-click to run (includes bundled `yt-dlp.exe`) |
+
+### Chrome Extension Install (Works on Mac, Windows, Linux & Chromebook)
+1. Download & unzip **`InkTube-Chrome-Extension-v1.0.0.zip`** (or use the [`chrome-extension/`](chrome-extension/) folder from this repo).
+2. Open Chrome and go to `chrome://extensions`.
+3. Turn on **Developer mode** (top-right toggle).
+4. Click **Load unpacked** and select the unzipped `chrome-extension` folder.
+5. Open any YouTube lecture (`youtube.com/watch?v=...`), click the **InkTube** icon in your toolbar:
+   * Chapters & transcript load **automatically** — no URL copy-pasting!
+   * Click any chapter or transcript line to jump the live YouTube video.
+   * Click **📷 Slide** whenever a diagram/whiteboard appears on screen.
+   * Click **✍️ Handwritten PDF** → customize font/paper/ink → click **Save as Handwritten PDF** (`Ctrl+P` / `⌘+P` → Save as PDF).
 
 ### macOS First-Launch Instructions
 1. Open `InkTube-1.0.0-mac-arm64.dmg` and drag **InkTube** into **Applications**.
