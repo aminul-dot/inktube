@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+release/
+resources/bin/
+resources/bin-win/
+.DS_Store
+*.log
+Launch InkTube.command
