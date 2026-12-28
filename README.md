@@ -85,6 +85,95 @@ Built installers will be placed in the `release/` folder.
 
 ---
 
+## 🏗️ Architecture & How It Works
+
+InkTube is built as a **100% local, zero-AI desktop application** using Electron's two-process architecture (React Renderer + Node.js Main Process) communicating over a secure `contextBridge` IPC layer.
+
+```mermaid
+flowchart TB
+    subgraph UI["Renderer Process (React + TypeScript + Vite)"]
+        A["YouTube URL Input & Study Library"]
+        B["Embedded YouTube IFrame Player"]
+        C["Chapters, Search & Personal Notes"]
+        D["Handwritten Notebook Live Preview Modal"]
+    end
+
+    subgraph IPC["Secure Preload Bridge (contextBridge)"]
+        P["window.inktube IPC API"]
+    end
+
+    subgraph Main["Electron Main Process (Node.js)"]
+        E["youtube.ts\n(yt-dlp metadata + single-track VTT parser)"]
+        F["chapterizer.ts\n(0% AI TextTiling + TF-IDF Keyword Extractor)"]
+        G["youtube.ts\n(ffmpeg fast-seek slide/diagram capture)"]
+        H["pdfGenerator.ts\n(Notebook HTML/CSS -> Offscreen Chromium printToPDF)"]
+        I["storage.ts\n(Local JSON Library Persistence)"]
+        J["Local HTTP Server + Referer Proxy\n(Fixes YouTube Embed Error 153)"]
+    end
+
+    A --> P
+    C --> P
+    D --> P
+    P --> E
+    E --> F
+    F --> I
+    P --> G
+    G --> I
+    P --> H
+    J --> B
+```
+
+### Core Engineering Decisions
+
+1. **Single-Request Metadata + Transcript Extraction ([`electron/youtube.ts`](electron/youtube.ts))**
+   * Calls the bundled standalone `yt-dlp` binary with `--skip-download --dump-single-json` to fetch title, duration, thumbnail, creator chapters, and caption track URLs in one request.
+   * Downloads **only the single best `.vtt` caption track** via HTTP `fetch` (avoiding YouTube `HTTP 429` rate limits caused by bulk multi-language subtitle downloads) and deduplicates YouTube's rolling auto-captions into clean timestamped segments.
+
+2. **0%-AI Topic-Shift Chapterizer ([`electron/chapterizer.ts`](electron/chapterizer.ts))**
+   * Uses creator chapters automatically when available.
+   * When a video has no chapters, runs a pure TypeScript **TextTiling + TF-IDF Cosine Similarity** pipeline:
+     1. Groups transcript segments into 45–60s blocks and strips stopwords.
+     2. Builds TF-IDF vectors for sliding left/right windows at each boundary.
+     3. Computes valley depth scores to detect natural topic shifts.
+     4. Extracts the top TF-IDF keywords per chapter to auto-title each section.
+
+3. **Fast-Seek Diagram & Slide Capture ([`electron/youtube.ts`](electron/youtube.ts))**
+   * Resolves a direct 720p stream URL via `yt-dlp -g` without downloading the full video file.
+   * Runs `ffmpeg -ss <timestamp> -i <stream_url> -frames:v 1` in parallel batches (concurrency = 4) to extract representative whiteboard/slide frames for each chapter in seconds — even for multi-hour lectures.
+
+4. **Handwritten Notebook PDF Engine ([`electron/pdfGenerator.ts`](electron/pdfGenerator.ts))**
+   * Groups raw transcript lines into readable paragraphs, attaches yellow-highlighted quotes, sticky notes, and captured diagrams (with an optional CSS **Ink Sketch** grayscale/contrast/multiply filter).
+   * Writes the generated notebook to a temporary `.html` file (avoiding Chromium's 2 MB `data:` URL limit for large diagram-heavy lectures), loads it in a hidden `BrowserWindow`, waits for `document.fonts.ready`, and exports a searchable A4 PDF via `webContents.printToPDF()`.
+
+5. **YouTube Embed Error 153 Fix ([`electron/main.ts`](electron/main.ts))**
+   * Serves the production Vite bundle over a local `http://127.0.0.1` server and attaches a valid `Referer: https://www.youtube.com/` header via `session.defaultSession.webRequest.onBeforeSendHeaders`, ensuring embedded playback and timestamp jumping work reliably inside Electron.
+
+### Project Structure
+
+```text
+yt-study-notes/
+├── electron/
+│   ├── main.ts            # Electron window, local HTTP server, Referer fix, IPC handlers
+│   ├── preload.ts         # Secure contextBridge API exposed to React
+│   ├── youtube.ts         # yt-dlp metadata/VTT fetcher & ffmpeg fast-seek frame capture
+│   ├── chapterizer.ts     # 0%-AI TextTiling topic-shift chapterizer & TF-IDF keywords
+│   ├── pdfGenerator.ts    # Handwritten notebook HTML/CSS template & printToPDF exporter
+│   ├── storage.ts         # Local JSON study library persistence
+│   └── types.ts           # Shared TypeScript interfaces
+├── src/
+│   ├── App.tsx            # Library sidebar, synced player, chapters & transcript UI
+│   ├── components/
+│   │   └── HandwrittenModal.tsx  # Live notebook preview & PDF customization modal
+│   ├── styles.css         # Dark macOS/Windows desktop styling
+│   └── types.ts           # Renderer types & time formatters
+├── build/
+│   └── icon.png           # App icon
+└── docs/
+    └── screenshots/       # README screenshots
+```
+
+---
+
 ## 🧰 Tech Stack
 * **Electron + React + TypeScript + Vite**
 * **0%-AI NLP Chapterizer:** Custom TF-IDF Cosine Similarity & TextTiling implementation ([`electron/chapterizer.ts`](electron/chapterizer.ts))
